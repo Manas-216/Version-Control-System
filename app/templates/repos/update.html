@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}Edit "{{ repo['RNAME'] }}"{% endblock %}</h1>
+{% endblock %}
+
+{% block content %}
+  <form method="post">
+    <label for="rname">Repo Name</label>
+    <input name="rname" id="rname"
+      value="{{ request.form.get('rname') or repo['RNAME'] }}" required>
+
+    <label for="visibility">Visibility</label>
+    <input name="visibility" id="visibility"
+        value="{{ request.form.get('visibility') or repo['VISIBILITY'] }}" required>
+    
+    <input type="submit" value="Save">
+  </form>
+
+  <hr>
+
+  <form action="{{ url_for('repos.delete', rid=repo['RID']) }}" method="post">
+    <input class="danger" type="submit" value="Delete" onclick="return confirm('Are you sure?');">
+  </form>
+{% endblock %}

@@ -32,7 +32,7 @@ def init_db():
     with current_app.open_resource('schema.sql') as f:
         schema = f.read().decode('utf-8')
 
-        #Split each create statement on ';' and run seperately
+        #Split each create statement on ';' and run separately
         create_statements = []
         for query in schema.split(';'):
             if query.strip():

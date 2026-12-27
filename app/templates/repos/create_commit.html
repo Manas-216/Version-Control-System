@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}New Commit - {{ repo['RNAME'] }}{% endblock %}</h1>
+{% endblock %}
+
+{% block content %}
+  <form method="post">
+    <label for="msg">Message</label>
+    <input type="text" name="msg" id="msg" value="{{ request.form.get('msg', '') }}" required>
+    <input type="submit" value="Create Commit">
+  </form>
+{% endblock %}

@@ -3,6 +3,7 @@ from flask import(Blueprint, flash, g, redirect, render_template, request, sessi
 from werkzeug.security import check_password_hash, generate_password_hash
 from datetime import date
 from app.db import get_db
+from pymysql.err import IntegrityError
 
 #Blueprint to handle authentication 
 bp = Blueprint('auth', __name__, url_prefix='/auth')
@@ -11,7 +12,7 @@ bp = Blueprint('auth', __name__, url_prefix='/auth')
 def register():
     if request.method == 'POST':
         username = request.form.get('username', "").strip()# "" sets default value so that strip() never fails
-        password = request.form.get("password", "").strip()
+        password = request.form.get("password", "")
         db = get_db()
         error = None
 
@@ -27,12 +28,12 @@ def register():
                                    (username, generate_password_hash(password), created_on)
                                    )
                     db.commit()
-            except db.IntegrityError:
+            except IntegrityError:
                 error = f"User {username} is already registered"
             else:
                 return redirect(url_for("auth.login"))#redirect to login page
         flash(error)#Show the error
-    return render_template('auth/register.html') #renders the registartion html page
+    return render_template('auth/register.html') #renders the registration html page
 
 @bp.route('/login', methods=('GET', 'POST'))
 def login():
@@ -53,7 +54,7 @@ def login():
             error = "Incorrect Password !"
 
         if error is None:
-            session.clear() #Clear existing cokkies before creating a new one
+            session.clear() #Clear existing cookies before creating a new one
             session['user_id'] = user['UID']
             return redirect(url_for('index'))
 

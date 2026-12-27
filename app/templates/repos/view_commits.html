@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}Commits - {{ repo['RNAME'] }}{% endblock %}</h1>
+  {% if g.user %}
+    <a class="action" href="{{ url_for('repos.create_commit', rid=repo['RID']) }}">New commit</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+  {% for commit in commits %}
+    <article class="commit">
+      <header>
+        <div>
+          <h1>Commit #{{ commit['CID'] }}</h1>
+          <div class="about">
+            {{ commit['MSG'] }}<br>
+            committed on: {{ commit['COMMITED_ON'] }}<br>
+            created by: {{ commit['UNAME'] }}
+          </div>
+        </div>
+
+        <div class="actions">
+          {% if g.user and g.user['UID'] == commit['CREATED_BY'] %}
+            <a class="action" href="{{ url_for('repos.update_commit', rid=repo['RID'], cid=commit['CID']) }}">Edit</a>
+          {% endif %}
+        </div>
+      </header>
+    </article>
+
+    {% if not loop.last %}
+      <hr>
+    {% endif %}
+  {% else %}
+    <p>No commits yet.</p>
+  {% endfor %}
+{% endblock %}

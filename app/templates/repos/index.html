@@ -12,16 +12,30 @@
     <article class="repo">
       <header>
         <div>
-          <h1>{{ repo['RNAME'] }}</h1>
-          <div class="about">Visibility: {{ repo['VISIBILITY'] }} <br>created on: {{ repo['CREATED_ON']}}</div>
+          <h1>{{ repo['RNAME'] }}</h1><br>
+          <div class="about">
+            Visibility: {{ repo['VISIBILITY'] }}
+            <br> Owner: {{ repo['UNAME'] }}<br>
+            created on: {{ repo['CREATED_ON'] }}
+          </div>
         </div>
-        {% if g.user['UID'] == repo['OWNER'] %}
-          <a class="action" href="{{ url_for('repos.update', id=repo['RID']) }}">Edit</a>
-        {% endif %}
+
+        <div class="actions">
+          {% if g.user %}
+            <a class="action" href="{{ url_for('repos.view_commits', rid=repo['RID']) }}">View</a>
+            {% if g.user['UID'] == repo['OWNER'] %}
+              <a class="action" href="{{ url_for('repos.create_commit', rid=repo['RID']) }}">New Commit</a>
+              <a class="action" href="{{ url_for('repos.update', rid=repo['RID']) }}">Edit</a>
+            {% endif %}
+          {% endif %}
+        </div>
       </header>
     </article>
+
     {% if not loop.last %}
       <hr>
     {% endif %}
+  {% else %}
+    <p>No repositories yet.</p>
   {% endfor %}
 {% endblock %}

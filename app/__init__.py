@@ -1,7 +1,7 @@
 import os
 from flask import Flask
 
-#Creates an instance Flask (Apllication Factory)
+#Creates an instance Flask (Application Factory)
 def create_app(test_config = None):
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_mapping(SECRET_KEY = 'dev')
@@ -23,7 +23,7 @@ def create_app(test_config = None):
     from . import repos
     app.register_blueprint(repos.bp)
     app.add_url_rule('/', endpoint='index') #associates the endpoint name 'index' with the / url
-                                            #so that url_for('index') or url_for('blog.index')                        
+                                            #so that url_for('index') or url_for('repos.index')                        
                                             #will generate the same url                                        
                                             
     

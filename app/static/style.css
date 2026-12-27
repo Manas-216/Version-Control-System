@@ -50,7 +50,7 @@ html {
   }
   
   nav ul li a, nav ul li span, header .action {
-    display: block;
+    display:inline;
     padding: 0.5rem;
   }
   
@@ -131,4 +131,28 @@ html {
   input[type=submit] {
     align-self: start;
     min-width: 10em;
+  }
+
+  .commit > header {
+    display: flex;
+    align-items: flex-end;
+    font-size: 0.85em;
+  }
+  
+  .commit > header > div:first-of-type {
+    flex: auto;
+  }
+  
+  .commit > header h1 {
+    font-size: 1.5em;
+    margin-bottom: 0;
+  }
+  
+  .commit .about {
+    color: slategray;
+    font-style: italic;
+  }
+  
+  .commit .body {
+    white-space: pre-line;
   }
