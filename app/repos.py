@@ -227,3 +227,125 @@ def delete_commit(rid, cid):
                     flash("Commit not found!")
     return redirect(url_for('repos.view_commits', rid = rid))
 
+@bp.route('/<int:rid>/issues')
+@login_required
+def view_issues(rid):
+    repo = get_repo(rid, check_author=False)
+    if repo['VISIBILITY'] == 'PRIVATE' and repo['UID'] != g.user['UID']:
+        abort(403)
+
+    status_filter = request.args.get('status', '').upper()
+    db = get_db()
+    with db.cursor() as cursor:
+        sql = (
+            "SELECT i.ISSUE_ID, i.REPO_ID, i.TITLE, i.STATUS, i.CREATED_ON, "
+            "i.CREATED_BY, u.UNAME, "
+            "ROW_NUMBER() OVER (PARTITION BY i.REPO_ID ORDER BY i.ISSUE_ID ASC) AS ISSUE_NUM "
+            "FROM ISSUES i "
+            "JOIN USERS u ON u.UID = i.CREATED_BY "
+            "WHERE i.REPO_ID = %s "
+        )
+        params = [rid]
+        if status_filter in ('SOLVED', 'UNSOLVED'):
+            sql += "AND i.STATUS = %s "
+            params.append(status_filter)
+        sql += "ORDER BY i.CREATED_ON DESC, i.ISSUE_ID DESC"
+
+        cursor.execute(sql, tuple(params))
+        issues = cursor.fetchall()
+
+    return render_template(
+        'repos/view_issues.html',
+        repo=repo,
+        issues=issues,
+        status_filter=status_filter,
+    )
+
+
+@bp.route('/<int:rid>/issues/create', methods=('GET', 'POST'))
+@login_required
+def create_issue(rid):
+    repo = get_repo(rid, check_author=False)
+    if repo['VISIBILITY'] == 'PRIVATE' and repo['UID'] != g.user['UID']:
+        abort(403)
+
+    if request.method == 'POST':
+        title = request.form.get('title', '').strip()
+        error = 'Title is required.' if not title else None
+
+        if error is None:
+            created_on = date.today().strftime('%Y-%m-%d')
+            db = get_db()
+            with db.cursor() as cursor:
+                cursor.execute(
+                    "INSERT INTO ISSUES (TITLE, STATUS, CREATED_ON, CREATED_BY, REPO_ID) "
+                    "VALUES (%s, 'UNSOLVED', %s, %s, %s)",
+                    (title, created_on, g.user['UID'], rid),
+                )
+            db.commit()
+            return redirect(url_for('repos.view_issues', rid=rid))
+
+        flash(error)
+
+    return render_template('repos/create_issue.html', repo=repo)
+
+
+@bp.route('/<int:rid>/issues/<int:issue_id>/update', methods=('GET', 'POST'))
+@login_required
+def update_issue(rid, issue_id):
+    repo = get_repo(rid)
+    db = get_db()
+
+    with db.cursor() as cursor:
+        cursor.execute(
+            "SELECT ISSUE_ID, REPO_ID, TITLE, STATUS, CREATED_BY "
+            "FROM ISSUES WHERE ISSUE_ID = %s AND REPO_ID = %s",
+            (issue_id, rid),
+        )
+        issue = cursor.fetchone()
+
+    if issue is None:
+        abort(404)
+
+    if request.method == 'POST':
+        title = request.form.get('title', '').strip()
+        status = request.form.get('status', 'UNSOLVED').upper()
+        error = None
+
+        if not title:
+            error = 'Title is required.'
+        elif status not in ('SOLVED', 'UNSOLVED'):
+            error = 'Invalid status.'
+
+        if error is None:
+            with db.cursor() as cursor:
+                affected = cursor.execute(
+                    "UPDATE ISSUES SET TITLE = %s, STATUS = %s "
+                    "WHERE ISSUE_ID = %s AND REPO_ID = %s",
+                    (title, status, issue_id, rid),
+                )
+            db.commit()
+            if affected == 0:
+                flash('Issue not found!')
+            return redirect(url_for('repos.view_issues', rid=rid))
+
+        flash(error)
+
+    return render_template('repos/update_issue.html', repo=repo, issue=issue)
+
+
+@bp.route('/<int:rid>/issues/<int:issue_id>/delete', methods=('POST',))
+@login_required
+def delete_issue(rid, issue_id):
+    get_repo(rid)
+    db = get_db()
+
+    with db.cursor() as cursor:
+        affected = cursor.execute(
+            "DELETE FROM ISSUES WHERE ISSUE_ID = %s AND REPO_ID = %s",
+            (issue_id, rid),
+        )
+    db.commit()
+    if affected == 0:
+        flash('Issue not found!')
+    return redirect(url_for('repos.view_issues', rid=rid))

@@ -12,17 +12,17 @@
     <article class="repo">
       <header>
         <div>
-          <h1>{{ repo['RNAME'] }}</h1><br>
+          <h1>{{ repo['RNAME'] }}</h1>
           <div class="about">
-            Visibility: {{ repo['VISIBILITY'] }}
-            <br> Owner: {{ repo['UNAME'] }}<br>
+            Visibility: {{ repo['VISIBILITY'] }} | Owner: {{ repo['UNAME'] }}<br>
             created on: {{ repo['CREATED_ON'] }}
           </div>
         </div>
 
         <div class="actions">
           {% if g.user %}
-            <a class="action" href="{{ url_for('repos.view_commits', rid=repo['RID']) }}">View</a>
+            <a class="action" href="{{ url_for('repos.view_commits', rid=repo['RID']) }}">Commits</a>
+            <a class="action" href="{{ url_for('repos.view_issues', rid=repo['RID']) }}">Issues</a>
             {% if g.user['UID'] == repo['OWNER'] %}
               <a class="action" href="{{ url_for('repos.create_commit', rid=repo['RID']) }}">New Commit</a>
               <a class="action" href="{{ url_for('repos.update', rid=repo['RID']) }}">Edit</a>

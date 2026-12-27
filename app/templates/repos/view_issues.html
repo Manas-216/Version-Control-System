@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}Issues - {{ repo['RNAME'] }}{% endblock %}</h1>
+  {% if g.user %}
+    <a class="action" href="{{ url_for('repos.create_issue', rid=repo['RID']) }}">New issue</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+  <nav class="filters">
+    <a href="{{ url_for('repos.view_issues', rid=repo['RID']) }}">All</a> |
+    <a href="{{ url_for('repos.view_issues', rid=repo['RID'], status='UNSOLVED') }}">Unsolved</a> |
+    <a href="{{ url_for('repos.view_issues', rid=repo['RID'], status='SOLVED') }}">Solved</a>
+  </nav>
+  <hr>
+
+  {% for issue in issues %}
+    <article class="issue">
+      <header>
+        <div>
+          <h1>#{{ issue['ISSUE_NUM'] }} {{ issue['TITLE'] }} [{{ issue['STATUS'] }}]</h1>
+          <div class="about">
+            opened on: {{ issue['CREATED_ON'] }} | by: {{ issue['UNAME'] }}
+          </div>
+        </div>
+        {% if g.user and g.user['UID'] == repo['UID'] %}
+          <div class="actions">
+            <a class="action" href="{{ url_for('repos.update_issue', rid=repo['RID'], issue_id=issue['ISSUE_ID']) }}">Edit</a>
+            <form action="{{ url_for('repos.delete_issue', rid=repo['RID'], issue_id=issue['ISSUE_ID']) }}" method="post" style="display:inline;">
+              <input class="danger" type="submit" value="Delete" onclick="return confirm('Delete this issue?');">
+            </form>
+          </div>
+        {% endif %}
+      </header>
+    </article>
+    {% if not loop.last %}<hr>{% endif %}
+  {% else %}
+    <p>No issues match this filter.</p>
+  {% endfor %}
+{% endblock %}

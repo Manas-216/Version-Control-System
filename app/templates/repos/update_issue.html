@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}Edit Issue #{{ issue['ISSUE_ID'] }}{% endblock %}</h1>
+{% endblock %}
+
+{% block content %}
+  <form method="post">
+    <label for="title">Title</label>
+    <input name="title" id="title"
+      value="{{ request.form['title'] if request.method == 'POST' else issue['TITLE'] }}" required>
+
+    <label for="status">Status</label>
+    {% set current_status = (request.form['status'] if request.method == 'POST' else issue['STATUS']) | upper %}
+    <select name="status" id="status" required>
+      <option value="UNSOLVED" {% if current_status == 'UNSOLVED' %}selected{% endif %}>UNSOLVED</option>
+      <option value="SOLVED" {% if current_status == 'SOLVED' %}selected{% endif %}>SOLVED</option>
+    </select>
+
+    <input type="submit" value="Save">
+  </form>
+
+  <hr>
+
+  <form action="{{ url_for('repos.delete_issue', rid=repo['RID'], issue_id=issue['ISSUE_ID']) }}" method="post">
+    <input class="danger" type="submit" value="Delete" onclick="return confirm('Are you sure?');">
+  </form>
+{% endblock %}
